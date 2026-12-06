@@ -1,48 +1,36 @@
-# Misc
-#-----
-.DS_Store
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
 
-# Gradle
-#-------
-.gradle
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+
+# production
 /build
-/buildSrc/build
-/buildSrc/.kotlin
-/zap/build
 
-# JVM
-#----
-hs_err_pid*
+# misc
+.DS_Store
+*.pem
 
-# IDEA
-# ----
-*~
-.idea
-.shelf
-/*.iml
-/*.ipr
-/*.iws
-/buildSrc/*.iml
-/buildSrc/*.ipr
-/buildSrc/*.iws
-/buildSrc/out
-/out
-/zap/out
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
 
-# Eclipse
-# -------
-*.classpath
-*.project
-*.settings
-/bin
-/buildSrc/bin
-/zap/bin
+# env files
+.env*
+!.env.example
 
-# NetBeans
-# --------
-.nb-gradle
-.nb-gradle-properties
-
-# ZAP
-# ---
-*.zap
+# typescript
+*.tsbuildinfo
+next-env.d.ts

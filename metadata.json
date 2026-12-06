@@ -1,0 +1,5 @@
+{
+  "name": "ZAP Web Security Workbench",
+  "description": "Web application security scanner, HTTP proxy inspector, passive and active vulnerability analyzer, and report workbench inspired by OWASP Zed Attack Proxy.",
+  "requestFramePermissions": []
+}
