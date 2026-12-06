@@ -24,7 +24,7 @@ export function TopBar() {
         onClick={() => setActiveTab("quickstart")}
         className="font-display text-base font-bold tracking-tight text-slate-900 dark:text-slate-50 whitespace-nowrap shrink-0 cursor-pointer"
       >
-        ZAP Workbench
+        AppSec Workbench
       </button>
 
       <nav className="flex items-center gap-6 overflow-x-auto no-scrollbar">

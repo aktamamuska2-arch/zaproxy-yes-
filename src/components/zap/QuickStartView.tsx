@@ -10,6 +10,8 @@ import {
   AlertCircle,
   Loader2,
   ArrowRight,
+  Square,
+  SlidersHorizontal,
 } from "lucide-react";
 import { useZap } from "./ZapContext";
 
@@ -19,17 +21,22 @@ export function QuickStartView() {
     isScanning,
     scanStatusText,
     scanError,
+    crawlErrors,
     runAutomatedScan,
+    cancelCurrentScan,
     setManualEditorOpen,
     setActiveTab,
     messages,
     alerts,
     discoveredParams,
+    contextConfig,
+    setContextConfig,
   } = useZap();
 
-  const [targetUrl, setTargetUrl] = useState("http://127.0.0.1:3000/api/demo-target");
+  const [targetUrl, setTargetUrl] = useState("/api/demo-target");
   const [policyId, setPolicyId] = useState(policies[0]?.id || "default-policy");
   const [scanMode, setScanMode] = useState<"automated" | "spider">("automated");
+  const [showScopePanel, setShowScopePanel] = useState(false);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -49,17 +56,15 @@ export function QuickStartView() {
 
   return (
     <div className="p-8 max-w-5xl mx-auto space-y-8">
-      {/* Header */}
       <div className="space-y-2">
         <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-50 text-balance">
           Automated Security Assessment
         </h1>
         <p className="text-sm text-slate-600 dark:text-slate-400 max-w-2xl leading-relaxed">
-          Crawl target endpoints with the Spider, run passive header and cookie checks on every HTTP response, and execute policy-driven active vulnerability probes.
+          Crawl target endpoints with the DOM-aware Spider, run passive header and cookie checks on every HTTP response, and stream policy-driven active probes with server-enforced scope rules.
         </p>
       </div>
 
-      {/* Scan Launch Form */}
       <form
         onSubmit={handleStart}
         className="border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 rounded-lg p-6 space-y-6"
@@ -69,7 +74,7 @@ export function QuickStartView() {
             htmlFor="zap-target-url"
             className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
           >
-            Target URL to Attack
+            Target URL to Assess
           </label>
           <div className="flex flex-col sm:flex-row gap-3">
             <input
@@ -81,41 +86,95 @@ export function QuickStartView() {
               placeholder="https://example.com"
               className="flex-1 px-3.5 py-2.5 text-sm font-mono rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-600"
             />
-            <button
-              type="submit"
-              disabled={isScanning}
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-md bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-60 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              {isScanning ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  Scanning...
-                </>
-              ) : (
-                <>
-                  <Play className="w-4 h-4" />
-                  Start Scan
-                </>
-              )}
-            </button>
+            {isScanning ? (
+              <button
+                type="button"
+                onClick={cancelCurrentScan}
+                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-md bg-red-600 text-white hover:bg-red-700 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <Square className="w-4 h-4" />
+                Cancel Scan
+              </button>
+            ) : (
+              <button
+                type="submit"
+                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-md bg-blue-600 text-white hover:bg-blue-700 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <Play className="w-4 h-4" />
+                Start Scan
+              </button>
+            )}
           </div>
-          <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500 dark:text-slate-400 pt-1">
-            <span>Quick targets:</span>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400 pt-1">
+            <div className="flex flex-wrap items-center gap-3">
+              <span>Quick target:</span>
+              <button
+                type="button"
+                onClick={() => {
+                  if (typeof window !== "undefined") {
+                    setTargetUrl(`${window.location.origin}/api/demo-target`);
+                  }
+                }}
+                className="font-mono text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+              >
+                Built-in Sandbox Storefront (/api/demo-target)
+              </button>
+            </div>
             <button
               type="button"
-              onClick={() => {
-                const origin =
-                  typeof window !== "undefined"
-                    ? window.location.origin
-                    : "http://127.0.0.1:3000";
-                setTargetUrl(`${origin}/api/demo-target`);
-              }}
-              className="font-mono text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+              onClick={() => setShowScopePanel((v) => !v)}
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100 cursor-pointer"
             >
-              Built-in Vulnerable Storefront (/api/demo-target)
+              <SlidersHorizontal className="w-3.5 h-3.5" />
+              {showScopePanel ? "Hide Context Scope" : "Configure Server Scope"}
             </button>
           </div>
         </div>
+
+        {showScopePanel && (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs">
+            <div className="space-y-1.5">
+              <label className="block font-semibold text-slate-700 dark:text-slate-300">
+                Include Regexes (one per line, enforced on server)
+              </label>
+              <textarea
+                rows={3}
+                value={contextConfig.includeRegexes.join("\n")}
+                onChange={(e) =>
+                  setContextConfig((prev) => ({
+                    ...prev,
+                    includeRegexes: e.target.value
+                      .split("\n")
+                      .map((l) => l.trim())
+                      .filter(Boolean),
+                  }))
+                }
+                placeholder="Leave empty to allow any valid non-private target"
+                className="w-full p-2 font-mono rounded border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <label className="block font-semibold text-slate-700 dark:text-slate-300">
+                Exclude Regexes (one per line, enforced on server)
+              </label>
+              <textarea
+                rows={3}
+                value={contextConfig.excludeRegexes.join("\n")}
+                onChange={(e) =>
+                  setContextConfig((prev) => ({
+                    ...prev,
+                    excludeRegexes: e.target.value
+                      .split("\n")
+                      .map((l) => l.trim())
+                      .filter(Boolean),
+                  }))
+                }
+                className="w-full p-2 font-mono rounded border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
+              />
+            </div>
+          </div>
+        )}
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2 border-t border-slate-100 dark:border-slate-800">
           <div className="space-y-2">
@@ -173,37 +232,51 @@ export function QuickStartView() {
 
         {(scanStatusText || scanError) && (
           <div
-            className={`p-3 rounded-md border text-xs flex items-center justify-between gap-4 ${
+            className={`p-3 rounded-md border text-xs space-y-2 ${
               scanError
                 ? "border-red-200 bg-red-50 text-red-800 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300"
                 : "border-blue-200 bg-blue-50 text-blue-800 dark:border-blue-900 dark:bg-blue-950/40 dark:text-blue-200"
             }`}
           >
-            <div className="flex items-center gap-2">
-              {scanError ? (
-                <AlertCircle className="w-4 h-4 shrink-0" />
-              ) : isScanning ? (
-                <Loader2 className="w-4 h-4 animate-spin shrink-0" />
-              ) : (
-                <ShieldCheck className="w-4 h-4 shrink-0" />
+            <div className="flex items-center justify-between gap-4">
+              <div className="flex items-center gap-2">
+                {scanError ? (
+                  <AlertCircle className="w-4 h-4 shrink-0" />
+                ) : isScanning ? (
+                  <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+                ) : (
+                  <ShieldCheck className="w-4 h-4 shrink-0" />
+                )}
+                <span>{scanError || scanStatusText}</span>
+              </div>
+              {!isScanning && !scanError && activeAlerts.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("alerts")}
+                  className="inline-flex items-center gap-1 font-semibold hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  Inspect {activeAlerts.length} Alerts
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
               )}
-              <span>{scanError || scanStatusText}</span>
             </div>
-            {!isScanning && !scanError && activeAlerts.length > 0 && (
-              <button
-                type="button"
-                onClick={() => setActiveTab("alerts")}
-                className="inline-flex items-center gap-1 font-semibold hover:underline whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                Inspect {activeAlerts.length} Alerts
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
+
+            {crawlErrors.length > 0 && (
+              <div className="pt-2 border-t border-blue-200/60 dark:border-blue-800/60 text-[11px] space-y-1">
+                <div className="font-semibold">
+                  Spider reported {crawlErrors.length} failed URL(s):
+                </div>
+                {crawlErrors.slice(0, 4).map((ce, i) => (
+                  <div key={`${ce.uri}-${i}`} className="font-mono truncate">
+                    {ce.method} {ce.uri} — {ce.reason}
+                  </div>
+                ))}
+              </div>
             )}
           </div>
         )}
       </form>
 
-      {/* Current Session Metrics Strip */}
       <div className="grid grid-cols-2 md:grid-cols-4 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 rounded-lg divide-y md:divide-y-0 md:divide-x divide-slate-200 dark:divide-slate-800">
         <div className="p-4">
           <div className="text-xs text-slate-500 dark:text-slate-400">HTTP Messages</div>
@@ -231,7 +304,6 @@ export function QuickStartView() {
         </div>
       </div>
 
-      {/* Secondary Workflows */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div className="border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 rounded-lg p-5 flex flex-col justify-between space-y-4">
           <div className="space-y-1.5">
@@ -259,7 +331,7 @@ export function QuickStartView() {
               HTTP History & Replay
             </div>
             <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-              Filter every proxied, spidered, and scanned HTTP transaction by status code, method, or tag, and inspect headers, parameters, and hex dumps.
+              Filter every spidered, scanned, and manual HTTP transaction by status code, method, or tag, and inspect headers, parameters, and hex dumps.
             </p>
           </div>
           <button

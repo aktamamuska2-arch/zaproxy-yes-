@@ -15,7 +15,7 @@ export function ReportExportModal() {
   const { reportModalOpen, setReportModalOpen, alerts, siteTree } = useZap();
   const [format, setFormat] = useState<ReportFormat>("html");
 
-  const primarySite = siteTree[0]?.fullUri || "http://127.0.0.1:3000";
+  const primarySite = siteTree[0]?.fullUri || "scanned-target";
 
   const content = useMemo(() => {
     if (format === "xml") return generateZapXmlReport(primarySite, alerts);
@@ -51,7 +51,7 @@ export function ReportExportModal() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `zap-security-report.${ext}`;
+    a.download = `appsec-security-report.${ext}`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);

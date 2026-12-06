@@ -1,3 +1,4 @@
+import { RULE_METADATA_MAP } from "./engine/evidence";
 import {
   AutoTagRule,
   DiscoveredParam,
@@ -55,13 +56,16 @@ export function runPassiveScanOnMessage(
   ) => {
     const rule = enabledMap.get(pluginId);
     if (!rule) return;
+    const meta = RULE_METADATA_MAP[pluginId];
     alerts.push({
       id: buildAlertId(pluginId, msg.method, msg.uri, overrides.param || ""),
       pluginId,
+      pluginVersion: "2.0.0",
       alertRef: `${pluginId}-1`,
       name: overrides.name,
       risk: rule.risk,
       confidence: 2,
+      verificationStatus: "CONFIRMED",
       source: "PASSIVE",
       uri: msg.uri,
       method: msg.method,
@@ -74,13 +78,17 @@ export function runPassiveScanOnMessage(
       solution: overrides.solution,
       reference:
         overrides.reference ||
-        `https://www.zaproxy.org/docs/alerts/${pluginId}/`,
+        `https://cwe.mitre.org/data/definitions/${rule.cweId}.html`,
       cweId: rule.cweId,
       wascId: rule.wascId,
+      owaspTop10: meta?.owaspTop10,
+      asvs: meta?.asvs,
+      cvssVector: meta?.cvssVector,
+      cvssScore: meta?.cvssScore,
       historyId: msg.id,
       tags: {
         [`CWE-${rule.cweId}`]: `https://cwe.mitre.org/data/definitions/${rule.cweId}.html`,
-        "OWASP_2021_A05": "https://owasp.org/Top10/A05_2021-Security_Misconfiguration/",
+        ...(meta?.owaspTop10 ? { [meta.owaspTop10]: "https://owasp.org/Top10/" } : {}),
       },
       timestamp: now,
     });

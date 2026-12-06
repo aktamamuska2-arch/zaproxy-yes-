@@ -13,10 +13,14 @@
 
 # next.js
 /.next/
+/.next-build/
 /out/
+/.data/
 
-# production
-/build
+# gradle & build artifacts
+/.gradle/
+/build/
+.eslintcache
 
 # misc
 .DS_Store

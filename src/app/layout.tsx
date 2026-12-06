@@ -11,16 +11,16 @@ import "@fontsource/jetbrains-mono/600.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "ZAP Web Security Workbench",
+  title: "AppSec Workbench",
   description:
-    "Web application security scanner, HTTP proxy inspector, passive and active vulnerability analyzer, and report workbench.",
+    "Web application security testing workbench with HTTP proxy inspector, spider crawler, passive and active vulnerability scanner, and AI remediation assistant.",
   icons: {
     icon: "/icon.svg",
   },
   openGraph: {
-    title: "ZAP Web Security Workbench",
+    title: "AppSec Workbench",
     description:
-      "Web application security scanner, HTTP proxy inspector, passive and active vulnerability analyzer, and report workbench.",
+      "Web application security testing workbench with HTTP proxy inspector, spider crawler, passive and active vulnerability scanner, and AI remediation assistant.",
   },
 };
 

@@ -3,6 +3,8 @@ export type ConfidenceLevel = 0 | 1 | 2 | 3 | 4; // 0: False Positive, 1: Low, 2
 
 export type AlertSource = "ACTIVE" | "PASSIVE" | "MANUAL" | "TOOL" | "UNKNOWN";
 
+export type VerificationStatus = "SUSPECTED" | "CONFIRMED" | "FALSE_POSITIVE";
+
 export type HistoryType =
   | "PROXY"
   | "SPIDER"
@@ -44,13 +46,29 @@ export interface HttpMessageRecord {
   params: HttpParamEntry[];
 }
 
+export interface AlertInstanceRef {
+  uri: string;
+  method: string;
+  param: string;
+  attack: string;
+  evidence: string;
+}
+
+export interface FalsePositiveMeta {
+  reason: string;
+  owner: string;
+  expiresAt: string;
+}
+
 export interface ZapAlert {
   id: string;
   pluginId: number;
+  pluginVersion?: string;
   alertRef: string;
   name: string;
   risk: RiskLevel;
   confidence: ConfidenceLevel;
+  verificationStatus?: VerificationStatus;
   source: AlertSource;
   uri: string;
   method: string;
@@ -64,6 +82,22 @@ export interface ZapAlert {
   reference: string;
   cweId: number;
   wascId: number;
+  owaspTop10?: string;
+  asvs?: string;
+  cvssVector?: string;
+  cvssScore?: number;
+  curlReplay?: string;
+  artifactHash?: string;
+  rootCauseKey?: string;
+  instances?: AlertInstanceRef[];
+  fpMeta?: FalsePositiveMeta;
+  aiTriageNote?: {
+    advisoryVerdict: string;
+    confidenceScore: number;
+    rationale: string;
+    modelVersion: string;
+    generatedAt: string;
+  };
   historyId: number;
   tags: Record<string, string>;
   timestamp: string;
@@ -88,6 +122,7 @@ export type PolicyStrength = "LOW" | "MEDIUM" | "HIGH" | "INSANE";
 
 export interface ScanRuleConfig {
   id: number;
+  version?: string;
   name: string;
   category:
     | "Injection"
@@ -161,23 +196,46 @@ export interface HttpSessionEntry {
   createdAt: string;
 }
 
+export type JobStatus =
+  | "QUEUED"
+  | "RUNNING"
+  | "PAUSED"
+  | "COMPLETED"
+  | "FAILED"
+  | "STOPPED";
+
+export interface ScanTelemetry {
+  correlationId: string;
+  seed: number;
+  engineVersion: string;
+  networkMs: number;
+  parsingMs: number;
+  analysisMs: number;
+  requestsPerSec: number;
+  throttledCount: number;
+  wafDetected: boolean;
+  errorCount: number;
+}
+
 export interface ActiveScanJob {
   id: string;
+  correlationId?: string;
   targetUrl: string;
   policyId: string;
   policyName: string;
-  status: "RUNNING" | "PAUSED" | "COMPLETED" | "STOPPED";
+  status: JobStatus;
   progress: number;
   startedAt: string;
   finishedAt?: string;
   requestsSent: number;
   alertsRaised: number;
   currentPlugin: string;
+  telemetry?: ScanTelemetry;
   pluginProgress: {
     pluginId: number;
     name: string;
     category: string;
-    status: "PENDING" | "RUNNING" | "COMPLETED";
+    status: "PENDING" | "RUNNING" | "COMPLETED" | "STOPPED";
     requests: number;
     alerts: number;
     durationMs: number;
@@ -192,6 +250,86 @@ export interface ContextConfig {
   authMethod: "MANUAL" | "FORM_BASED" | "HTTP_BASIC" | "JSON_BASED" | "SCRIPT";
   sessionTokens: string[];
   antiCsrfTokens: string[];
+  authHeader?: string;
+  authCheckUrl?: string;
+  authLoggedInPattern?: string;
+}
+
+export interface BenchmarkCaseOutcome {
+  id: string;
+  title: string;
+  cweId: number;
+  category: string;
+  expectedVulnerable: boolean;
+  detected: boolean;
+  classification: "TP" | "FP" | "TN" | "FN";
+  matchedRule?: string;
+  verificationStatus?: VerificationStatus;
+  requestsUsed: number;
+  durationMs: number;
+}
+
+export interface BenchmarkCategoryMetrics {
+  category: string;
+  cweId: number;
+  tp: number;
+  fp: number;
+  tn: number;
+  fn: number;
+  precision: number;
+  recall: number;
+  fpr: number;
+  f1: number;
+  owaspScore: number; // TPR - FPR
+}
+
+export interface BenchmarkScorecard {
+  runAt: string;
+  correlationId: string;
+  engineVersion: string;
+  totalCases: number;
+  tp: number;
+  fp: number;
+  tn: number;
+  fn: number;
+  precision: number;
+  recall: number;
+  fpr: number;
+  f1: number;
+  owaspScore: number;
+  totalDurationMs: number;
+  totalRequests: number;
+  requestsPerFinding: number;
+  gatePassed: boolean;
+  gateDetails: string;
+  categories: BenchmarkCategoryMetrics[];
+  cases: BenchmarkCaseOutcome[];
+}
+
+export interface ScanRunRecord {
+  runId: string;
+  correlationId: string;
+  targetUrl: string;
+  policyId: string;
+  policyName: string;
+  createdAt: string;
+  engineVersion: string;
+  seed: number;
+  requestsSent: number;
+  durationMs: number;
+  telemetry?: ScanTelemetry;
+  alerts: Omit<ZapAlert, "historyId">[];
+}
+
+export interface ScanDiffResult {
+  baselineRunId: string;
+  currentRunId: string;
+  newAlerts: Omit<ZapAlert, "historyId">[];
+  fixedAlerts: Omit<ZapAlert, "historyId">[];
+  unchangedAlerts: Omit<ZapAlert, "historyId">[];
+  regressions: Omit<ZapAlert, "historyId">[];
+  qualityGatePassed: boolean;
+  qualityGateReason: string;
 }
 
 export const RISK_LABELS: Record<RiskLevel, string> = {

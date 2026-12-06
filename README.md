@@ -1,24 +1,38 @@
-# ZAP Web Security Workbench
+# AppSec Workbench
 
-A Next.js App Router rewrite of core OWASP Zed Attack Proxy (ZAP) web application security testing workflows.
+A Next.js App Router web application security testing workbench rewritten from OWASP ZAP concepts for educational security labs and authorized application assessments.
 
-## Ported Features
+## Core Capabilities
 
-- **Quick Start & Automated Scan**: Run server-side Spider crawling + Passive analysis + Policy-driven Active scanning against any HTTP/HTTPS URL or the built-in `/api/demo-target` vulnerable storefront.
-- **Sites Tree (`SiteMap`)**: Hierarchical site map organized by host, path segments, and HTTP methods with inline High/Medium risk counters and scope toggles.
-- **HTTP History & Request/Response Inspector**: Filterable traffic log with Split Headers/Body, Raw HTTP, Parameters table, Hex dump, analyst notes, and custom tags.
-- **Manual Request Editor & Resend**: Craft or replay custom HTTP requests with editable methods, headers, and bodies.
-- **Alerts & Triage**: Risk-grouped vulnerability viewer with CWE/WASC metadata, evidence, remediation guidance, False Positive/Confirmed triage, manual alert creation, and deletion.
-- **Active Scan & Scan Policies**: Policy manager (`Default Policy`, `API-Minimal`, `St-Low-Th-Med`, `St-High-Th-High`) with configurable per-rule Threshold and Strength, Passive Scan rule toggles, and Regex Auto-Tagging.
-- **HTTP Breakpoints**: Rule-based request interception allowing live editing before dispatch.
-- **Parameters & HTTP Sessions**: Aggregated URL/Form/JSON/Cookie parameter discovery and session token tracking.
-- **Report Export**: Export findings in `OWASPZAPReport` XML, HTML, Markdown, and JSON formats.
+- **Authorized Testing Gate & Operator Key**: Explicit confirmation modal and server-side consent verification (`X-Workbench-Consent`), plus optional `WORKBENCH_ACCESS_KEY` authentication, rate limiting, and `ALLOWED_SCAN_HOSTS` target allowlisting.
+- **SSRF-Hardened Server Fetcher**: DNS resolution checks blocking loopback, private IPv4/IPv6 ranges, and link-local metadata endpoints across every redirect hop, plus streaming response size limits (`120 KB`).
+- **DOM Spider Crawler & SSE Progress**: HTML parsing via `node-html-parser` (`<base>`, forms, scripts, iframes, `robots.txt`) with real-time Server-Sent Events progress streaming, error tracking, and scan cancellation.
+- **Passive & Differential Active Scanner**: Client-side passive header/cookie/CSRF/token inspection alongside server-side baseline comparison, boolean differential SQLi probes, and multi-context XSS checks.
+- **AI Remediation Guidance**: Server-side Gemini integration (`@google/genai`) analyzing selected findings to explain root causes, exploitation mechanics, and concrete code-level fixes.
+- **Site Tree, History Inspector, Breakpoints & Export**: Hierarchical site map with scope controls, raw/split/hex HTTP traffic inspector, live request breakpoints, local session persistence, and HTML/XML/Markdown/JSON report exports.
 
-## Development
+## Environment Configuration
+
+Copy `.env.example` to `.env.local` and configure as needed:
+
+```bash
+GEMINI_API_KEY=           # Required for AI remediation guidance (/api/zap/explain)
+WORKBENCH_ACCESS_KEY=     # Optional operator key protecting proxy/scan endpoints
+ALLOWED_SCAN_HOSTS=       # Optional comma-separated host allowlist (e.g. demo.example.com)
+ALLOW_LOCAL_SCAN_TARGETS= # Set to "true" only in trusted local lab environments
+```
+
+## Development & Testing
 
 ```bash
 npm install
-npm run dev
+npm run test       # Run Vitest unit tests
+npm run typecheck  # Run TypeScript check
+npm run lint       # Run ESLint
+npm run dev        # Start development server on port 3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+## License & Attribution
+
+Licensed under the **Apache License 2.0** (see `LICENSE` and `LEGALNOTICE.md`).
+This application is a clean-room Next.js/TypeScript rewrite inspired by workflows from OWASP Zed Attack Proxy (ZAP), restructured and hardened as **AppSec Workbench** with independent scanning rules, server-side SSRF protections, and Gemini remediation integration.

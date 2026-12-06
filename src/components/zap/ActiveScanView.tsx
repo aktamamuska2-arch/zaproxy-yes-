@@ -15,7 +15,7 @@ export function ActiveScanView() {
     setActiveTab,
   } = useZap();
 
-  const [targetUrl, setTargetUrl] = useState("http://127.0.0.1:3000/api/demo-target");
+  const [targetUrl, setTargetUrl] = useState("/api/demo-target");
   const [policyId, setPolicyId] = useState(policies[0]?.id || "default-policy");
 
   useEffect(() => {

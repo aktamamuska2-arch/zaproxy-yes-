@@ -86,7 +86,7 @@ export const DEFAULT_SCAN_POLICIES: ScanPolicy[] = [
     id: "default-policy",
     name: "Default Policy",
     description:
-      "Balanced active scan policy derived from ZAP Default Policy.policy (Medium threshold, Medium attack strength).",
+      "Balanced active scan policy (Medium threshold, Medium attack strength).",
     defaultThreshold: "MEDIUM",
     defaultStrength: "MEDIUM",
     rules: BASE_ACTIVE_RULES.map((rule) => ({
@@ -264,7 +264,7 @@ export const DEFAULT_AUTO_TAG_RULES: AutoTagRule[] = [
 export const DEFAULT_CONTEXT: ContextConfig = {
   id: "default-context",
   name: "Default Context",
-  includeRegexes: ["http://127\\.0\\.0\\.1:3000/api/demo-target.*"],
+  includeRegexes: [],
   excludeRegexes: [".*\\.(png|jpg|jpeg|gif|woff2|svg)$"],
   authMethod: "FORM_BASED",
   sessionTokens: ["JSESSIONID", "PHPSESSID", "session_id", "zap_session"],

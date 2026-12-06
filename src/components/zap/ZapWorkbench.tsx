@@ -14,6 +14,7 @@ import { BreakpointsView } from "./BreakpointsView";
 import { ParamsSessionsView } from "./ParamsSessionsView";
 import { ManualRequestModal } from "./ManualRequestModal";
 import { ReportExportModal } from "./ReportExportModal";
+import { ConsentGateModal } from "./ConsentGateModal";
 
 function WorkbenchShell() {
   const { activeTab } = useZap();
@@ -26,7 +27,7 @@ function WorkbenchShell() {
         <SitesSidebar />
 
         <main className="flex-1 min-w-0 overflow-y-auto">
-          <AnimatePresence mode="wait">
+          <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={activeTab}
               initial={{ opacity: 0, y: 4 }}
@@ -49,6 +50,7 @@ function WorkbenchShell() {
 
       <ManualRequestModal />
       <ReportExportModal />
+      <ConsentGateModal />
     </div>
   );
 }
